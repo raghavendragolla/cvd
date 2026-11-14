@@ -1,0 +1,14 @@
+Feature,Clinical Meaning,Data Type,Unit / Categories,Cleveland,Hungarian,Zurich,VA Long Beach,Recommended Harmonization
+age,Patient Age,Continuous,years,PRESENT,PRESENT,PRESENT,PRESENT,Included in Track B universally harmonized schema
+sex,Biological Sex,Binary,"0=Female, 1=Male",PRESENT,PRESENT,PRESENT,PRESENT,Included in Track B universally harmonized schema
+cp,Chest Pain Type,Categorical,"1=Typical, 2=Atypical, 3=Non-anginal, 4=Asymptomatic",PRESENT,PRESENT,PRESENT,PRESENT,Included in Track B universally harmonized schema
+trestbps,Resting Blood Pressure,Continuous,mm Hg,PRESENT,PARTIAL (0.3% missing),PARTIAL (1.6% missing),PARTIAL (28.0% missing),Included in Track B universally harmonized schema
+chol,Serum Cholesterol,Continuous,mg/dL,PRESENT,PARTIAL (7.8% missing),INCOMPATIBLE (100% zeros),PARTIAL (3.5% missing),Included in Track B; Zurich zeros must be treated as missing; VA zeros masked as missing
+fbs,Fasting Blood Sugar > 120 mg/dL,Binary,"0=False, 1=True",PRESENT,PARTIAL (2.7% missing),PARTIAL (61.0% missing),PARTIAL (3.5% missing),Included in Track B universally harmonized schema
+restecg,Resting Electrocardiogram,Categorical,"0=Normal, 1=ST-T abnormality, 2=LV hypertrophy",PRESENT,PARTIAL (0.3% missing),PARTIAL (0.8% missing),PRESENT,Included in Track B universally harmonized schema
+thalach,Maximum Heart Rate Achieved,Continuous,bpm,PRESENT,PARTIAL (0.3% missing),PARTIAL (0.8% missing),PARTIAL (26.5% missing),Included in Track B universally harmonized schema
+exang,Exercise-Induced Angina,Binary,"0=No, 1=Yes",PRESENT,PARTIAL (0.3% missing),PARTIAL (0.8% missing),PARTIAL (26.5% missing),Included in Track B universally harmonized schema
+oldpeak,ST Depression (Exercise vs Rest),Continuous,mm,PRESENT,PRESENT,PARTIAL (4.9% missing),PARTIAL (28.0% missing),Included in Track B universally harmonized schema
+slope,Slope of Peak Exercise ST Segment,Categorical,"1=Upsloping, 2=Flat, 3=Downsloping",PRESENT,PARTIAL (64.6% missing),PARTIAL (13.8% missing),PARTIAL (51.0% missing),Included in Track B; Hungarian (64.6% miss) and VA (51% miss) require train-fitted imputation
+ca,Major Vessels Colored by Fluoroscopy,Discrete/Ordinal,"0, 1, 2, 3 vessels",PARTIAL (1.3% missing),INCOMPATIBLE (99.0% missing),INCOMPATIBLE (95.9% missing),INCOMPATIBLE (99.0% missing),Track A Only (Cleveland cohort); Excluded from Track B multi-cohort transfer
+thal,Thallium Stress Scintigraphy,Categorical,"3=Normal, 6=Fixed defect, 7=Reversible defect",PARTIAL (0.7% missing),INCOMPATIBLE (90.5% missing),PARTIAL (42.3% missing),INCOMPATIBLE (83.0% missing),Track A Only (Cleveland cohort); Excluded from Track B multi-cohort transfer

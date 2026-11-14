@@ -25,6 +25,10 @@ import matplotlib.pyplot as plt
 import matplotlib.patches as patches
 import seaborn as sns
 from sklearn.calibration import calibration_curve
+try:
+    from sklearn.calibration import calibration_curve
+except ImportError:
+    calibration_curve = None
 
 ROOT_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 RESULTS_DIR = os.path.join(ROOT_DIR, "results")
@@ -94,6 +98,19 @@ def safe_savefig(fig_or_plt, filepath, **kwargs):
     """Safely saves figure to disk avoiding file lock issues via atomic replacement."""
     temp_path = filepath + ".tmp" + os.path.splitext(filepath)[1]
     fig_or_plt.savefig(temp_path, **kwargs)
+    try:
+        fig_or_plt.savefig(temp_path, **kwargs)
+    except Exception as e:
+        if filepath.lower().endswith(".pdf"):
+            # Fallback for environments where fontTools C-extension DLL is blocked by OS policy
+            png_source = filepath[:-4] + ".png"
+            if not os.path.exists(png_source):
+                png_source = temp_path[:-4] + ".png"
+            from PIL import Image
+            img = Image.open(png_source).convert("RGB")
+            img.save(temp_path, "PDF")
+        else:
+            raise e
     if os.path.exists(filepath):
         try:
             os.remove(filepath)
@@ -484,6 +501,8 @@ def generate_figure_4():
         "*Note: Tree-based models (Random Forest, XGBoost) use mean absolute SHAP rank comparison across 10 clinical features.\n"
         "SVM values reflect exact 1024-coalition Shapley enumeration; multi-seed audit indicates background sensitivity (delta-rho ~ 0.04-0.22).\n"
         "Zurich -> Cleveland SVM (rho = 0.539) coincides with extreme target risk saturation (IQR = 0.021)."
+        "SVM values reflect exact 1024-coalition Shapley enumeration. Zurich -> Cleveland SVM (rho = 0.539); target prediction IQR = 0.021.\n"
+        "Five-seed background audit (target-cohort rankings): mean cross-seed Spearman rho ranged from 0.86 to 0.95, with a minimum pairwise rho of 0.72.*"
     )
     fig.text(
         0.50, 0.03, footnote_text,
@@ -493,6 +512,7 @@ def generate_figure_4():
     png_path = os.path.join(OUT_DIR, "FIGURE_4_FINAL.png")
     pdf_path = os.path.join(OUT_DIR, "FIGURE_4_FINAL.pdf")
     root_png_path = os.path.join(ROOT_DIR, "04_shap_explanation_stability.png")
+    figures_png_path = os.path.join(ROOT_DIR, "figures", "04_shap_explanation_stability.png")
     corrected_png_path = os.path.join(OUT_DIR, "04_shap_explanation_stability.png")
     corr_img_path = os.path.join(ROOT_DIR, "corrected_images", "FIGURE_4_FINAL.png")
     corr_img_pdf_path = os.path.join(ROOT_DIR, "corrected_images", "FIGURE_4_FINAL.pdf")
@@ -501,6 +521,8 @@ def generate_figure_4():
     safe_savefig(plt, png_path, dpi=300)
     safe_savefig(plt, pdf_path)
     safe_savefig(plt, root_png_path, dpi=300)
+    if os.path.exists(os.path.dirname(figures_png_path)):
+        safe_savefig(plt, figures_png_path, dpi=300)
     safe_savefig(plt, corrected_png_path, dpi=300)
     if os.path.exists(os.path.dirname(corr_img_path)):
         safe_savefig(plt, corr_img_path, dpi=300)

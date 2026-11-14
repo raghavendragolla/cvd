@@ -6,7 +6,10 @@ Cost-Sensitive Class Weighting, Calibrated Ensembles, and Multi-Scale Architectu
 
 from xgboost import XGBClassifier
 from lightgbm import LGBMClassifier
-from catboost import CatBoostClassifier
+try:
+    from catboost import CatBoostClassifier
+except ImportError:
+    CatBoostClassifier = None
 from sklearn.ensemble import (
     RandomForestClassifier,
     ExtraTreesClassifier,

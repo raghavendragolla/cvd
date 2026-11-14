@@ -333,7 +333,7 @@ def run_r5_integrated_synthesis_correction():
             "standard_boot_ci_upper": s_hi,
             "bootstrap_valid_resamples": n_valid,
             "bootstrap_skipped_resamples": n_skip,
-            "statistical_inference_tier": "Cluster-Aware CI [Confirmatory] | Naive p-value [Exploratory / Cluster-Unaware]",
+            "statistical_inference_tier": "Cluster-Aware CI [Exploratory] | Naive p-value [Exploratory / Cluster-Unaware]",
             "interpretation_note": "Primary experiment-level observational correlation across 24 experiments nested in 6 transfer pairs."
         })
 
@@ -360,7 +360,7 @@ def run_r5_integrated_synthesis_correction():
             "standard_boot_ci_upper": s_hi,
             "bootstrap_valid_resamples": n_valid,
             "bootstrap_skipped_resamples": n_skip,
-            "statistical_inference_tier": "Cluster-Aware CI [Confirmatory] | Naive p-value [Exploratory / Cluster-Unaware]",
+            "statistical_inference_tier": "Cluster-Aware CI [Exploratory] | Naive p-value [Exploratory / Cluster-Unaware]",
             "interpretation_note": "Secondary exploratory correlation evaluating explanation-performance coupling."
         })
 
@@ -388,7 +388,7 @@ def run_r5_integrated_synthesis_correction():
             "standard_boot_ci_upper": s_hi,
             "bootstrap_valid_resamples": n_valid,
             "bootstrap_skipped_resamples": n_skip,
-            "statistical_inference_tier": "Cluster-Aware CI [Confirmatory] | Naive p-value [Exploratory / Cluster-Unaware]",
+            "statistical_inference_tier": "Cluster-Aware CI [Exploratory] | Naive p-value [Exploratory / Cluster-Unaware]",
             "interpretation_note": "Prespecified sensitivity excluding small, high-prevalence Zurich transfers (N=16 across 4 clusters)."
         })
 

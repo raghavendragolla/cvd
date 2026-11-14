@@ -44,18 +44,20 @@ assets/
 corrected_figures_final/
 corrected_images/
 
-# LaTeX Compilation Artifacts (keep main.tex, references.bib, and main.pdf)
-main.aux
-main.bbl
-main.bcf
-main.blg
-main.log
-main.run.xml
+# LaTeX Compilation Artifacts & Manuscript Drafts (Manuscript managed separately)
+*.aux
+*.bbl
+*.bcf
+*.blg
+*.log
+*.run.xml
 *.synctex.gz
 *.out
 *.toc
 *.fls
 *.fdb_latexmk
+main*.tex
+*.bib
 
 # Legacy Project & Presentation Files
 build_*.py
@@ -65,11 +67,13 @@ paper/
 models/
 staged-files.txt
 
-# Local Working Drafts & PDFs (keep main.pdf)
+# Local Working Drafts, Backups & Documents
 *.docx
 *.pptx
 *.pdf
-!main.pdf
+backup_*/
+figures_backup*/
+*.tmp.*
 
 # Internal Documentation & Audit Notes
 docs/

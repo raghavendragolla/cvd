@@ -21,20 +21,22 @@ The experimental framework addresses four core questions:
 1. **Generalization Decay:** How severely do discrimination metrics (ROC-AUC, PR-AUC) and probabilistic scores (Brier score, Expected Calibration Error) degrade when models trained on one clinical center are evaluated zero-shot on external hospital cohorts?
 2. **Probability Calibration Drift:** Does discrimination protect against probabilistic miscalibration under cross-cohort deployment, and to what extent does Platt recalibration restore reliability?
 3. **Explanation Instability:** Do post-hoc feature attributions (SHAP) remain consistent across cohorts, or does covariate shift induce feature rank displacement?
-4. **Subgroup & Missingness Robustness:** How do demographic factors (age $\le 55$ vs. $> 55$, biological sex) and feature missingness patterns modulate cross-dataset transferability?
+4. **Subgroup & Missingness Robustness:** How do demographic factors (age $<50$, $50$–$64$ and $\ge 65$ years; biological sex) and feature missingness patterns modulate cross-dataset transferability?
 
 ---
 
 ## 3. Study Design & Cohorts
 
-The investigation benchmarks four international cardiology cohorts from the UCI Heart Disease repository ($N = 920$ total patients):
+The investigation benchmarks four international cardiology cohorts from the UCI Heart Disease repository ($N = 920$ records in the original UCI files; $N = 918$ analysed records after removing one exact duplicate from each of the Hungarian and VA Long Beach files):
 
 | Cohort | Clinical Center | Sample Size ($N$) | CAD Prevalence |
 | :--- | :--- | :---: | :---: |
 | **Cleveland** | Cleveland Clinic Foundation (Cleveland, OH, USA) | 303 | 45.87% |
 | **Hungarian** | Hungarian Institute of Cardiology (Budapest, Hungary) | 294 | 36.05% |
-| **Zurich** | University Hospital Zurich (Zurich, Switzerland) | 123 | 79.67% |
+| **Zurich** | University Hospitals of Zurich and Basel (Switzerland) | 123 | 93.5% (115/123) |
 | **VA Long Beach** | V.A. Medical Center (Long Beach, CA, USA) | 200 | 74.50% |
+
+Sample sizes and prevalences in this table are those of the original UCI source files in `data/raw/`. Harmonization removes one exact duplicate record from each of the Hungarian and VA Long Beach files, so the harmonized analysis cohorts in `data/processed/` contain 303, 293, 123 and 199 records, with prevalences of 45.87% (139/303), 36.18% (106/293), 93.5% (115/123) and 74.37% (148/199).
 
 ### Harmonized Track B 10-Feature Representation
 To evaluate transportability without data leakage or reliance on center-specific invasive diagnostic imaging, the study defines a universal 10-feature non-invasive clinical representation:
@@ -50,7 +52,7 @@ To evaluate transportability without data leakage or reliance on center-specific
 - `oldpeak`: ST depression induced by exercise relative to rest ($\text{mm}$)
 - `slope`: Slope of the peak exercise ST segment (upsloping, flat, downsloping)
 
-*Note on Serum Cholesterol (`chol`):* In the Zurich and VA Long Beach cohorts, resting serum cholesterol contains substantial non-random missingness (recorded as non-physiological zero sentinels). The core Track B protocol accounts for this variable systematically as documented in the manuscript.
+*Note on Serum Cholesterol (`chol`):* In the Zurich and VA Long Beach cohorts, resting serum cholesterol contains substantial missingness and non-physiological zero sentinels. Consequently, as documented in Section III-B of the manuscript, cholesterol is **excluded** from the primary Track B 10-feature representation.
 
 ---
 
@@ -59,11 +61,11 @@ To evaluate transportability without data leakage or reliance on center-specific
 The experimental architecture evaluates models across seven primary dimensions:
 
 1. **Internal Validation:** 5-fold stratified cross-validation evaluated separately within each of the 4 cohorts across 4 classifier architectures (Table I).
-2. **Cross-Dataset External Validation:** 24 directional transfer experiments evaluated across all 6 directed cohort pairs, with 1,000-iteration stratified bootstrap confidence intervals (Table II, Figure 2).
-3. **Probability Calibration Analysis:** Brier score loss, Expected Calibration Error (ECE), calibration-in-the-large (intercept $\alpha$), and calibration slope ($\beta$) using logistic calibration before and after Platt scaling (Figure 3).
+2. **Cross-Dataset External Validation:** 24 directional transfer experiments evaluated across all 6 directed cohort pairs, with 1,000-iteration class-stratified bootstrap confidence intervals for discrimination metrics (Table II, Figure 2).
+3. **Probability Calibration Analysis:** Brier score loss, Expected Calibration Error (ECE), calibration-in-the-large (intercept $\alpha$), and calibration slope ($\beta$) using logistic calibration before and after Platt scaling (Figure 3). External calibration intercept and slope 95% confidence intervals are evaluated using 1,000 ordinary (non-stratified) bootstrap resamples, with complete point estimates and intervals provided in `supplementary/` (Section IV-C).
 4. **Dataset & Covariate Shift:** Kolmogorov-Smirnov (KS) two-sample tests, Wasserstein distances, and Population Stability Index (PSI) per feature (Table IV, Figure 5).
 5. **SHAP Explanation Stability:** TreeExplainer and KernelExplainer attributions evaluated for Spearman rank correlation ($\rho$), Top-5 Jaccard overlap, and explanation variance displacement across transfer pairs (Figure 4).
-6. **Subgroup Robustness & Missingness:** Stratified performance across age ($\le 55$ vs. $> 55$) and biological sex, accompanied by complete-case vs. physiological KNN imputation sensitivity analysis (Figure 6).
+6. **Subgroup Robustness & Missingness:** Stratified performance across age ($<50$, $50$–$64$ and $\ge 65$ years) and biological sex, accompanied by complete-case vs. physiological KNN imputation sensitivity analysis (Figure 6).
 7. **Integrated Statistical Synthesis:** 2,000-resample bootstrap meta-synthesis evaluating 14 bivariate correlations between covariate shift, calibration drift, and explanation displacement (Table V).
 
 ---
@@ -87,10 +89,6 @@ Research_Project/
 ├── requirements.txt                    # Validated Python environment dependencies
 ├── config.yaml                         # Central experiment parameters, seeds, models, and paths
 │
-├── main.tex                            # Publication manuscript LaTeX source
-├── references.bib                      # BibLaTeX bibliography database
-├── main.pdf                            # Compiled manuscript PDF
-│
 ├── figures/                            # 6 Canonical Publication Figures
 │   ├── 01_methodological_architecture.png
 │   ├── 02_external_validation_auc_heatmap.png
@@ -98,6 +96,11 @@ Research_Project/
 │   ├── 04_shap_explanation_stability.png
 │   ├── 05_dataset_shift_vs_shap_stability.png
 │   └── 06_subgroup_or_missingness_robustness.png
+│
+├── supplementary/                      # Authoritative Supplementary Materials
+│   ├── calibration_ordinary_bootstrap.csv # 48-row ordinary bootstrap calibration CIs
+│   ├── generate_calibration_ordinary_bootstrap.py # Self-contained reproduction script
+│   └── README_supplementary.md         # Methodology and reproduction documentation
 │
 ├── src/                                # Core Modular Library
 │   ├── __init__.py                     # Package initializer
@@ -136,7 +139,7 @@ Research_Project/
 │   └── test_corrections.py
 │
 ├── data/                               # Data Directory
-│   ├── raw/                            # Target directory for user-provided raw UCI datasets
+│   ├── raw/                            # CSV copies of the four UCI source cohorts (see data/raw/README.md)
 │   └── processed/                      # Harmonized 10-feature cohorts and manifest
 │       ├── cleveland_track_b.csv
 │       ├── hungarian_track_b.csv
@@ -154,16 +157,11 @@ Research_Project/
 
 The reported results in the manuscript were generated exclusively from the publicly available UCI Heart Disease datasets. The synthetic heart-dataset generator is retained only as an offline fallback and was not used in the reported experiments.
 
-**Raw UCI source datasets are NOT redistributed in this repository.**
+**Raw UCI source datasets are included in `data/raw/`** as CSV copies of the four processed UCI files (`processed.cleveland.data`, `processed.hungarian.data`, `processed.switzerland.data`, `processed.va.data`). They are redistributed under the UCI dataset's CC BY 4.0 licence. Their only changes are format conversions (an added header row, empty fields for the `?` missing-value code, and decimal formatting); no values were altered. See [`data/raw/README.md`](data/raw/README.md) for the citation, DOI, principal investigators and full details.
 
-To comply with academic distribution considerations, users wishing to execute the ingestion pipeline from raw source files should acquire the four original clinical data files directly from the official **UCI Machine Learning Repository Heart Disease study** (Janosi et al., 1988):
+Please cite: Janosi, A., Steinbrunn, W., Pfisterer, M., & Detrano, R. (1989). *Heart Disease* [Dataset]. UCI Machine Learning Repository. https://doi.org/10.24432/C52P4X
 
-- `processed.cleveland.data` (or `cleveland_raw.csv`)
-- `processed.hungarian.data` (or `hungarian_raw.csv`)
-- `processed.switzerland.data` (or `zurich_raw.csv`)
-- `processed.va.data` (or `va_raw.csv`)
-
-Downloaded files should be placed into the `data/raw/` directory.
+`data/raw/sample_patients.csv` contains **fictional demonstration profiles** for the app; it is not UCI data and is not used in any reported analysis.
 
 ### Pre-Harmonized Datasets
 For researchers wishing to reproduce the downstream statistical modeling directly without rebuilding the raw text parser, the preprocessed, leak-free harmonized Track B cohorts are provided in `data/processed/` along with the complete mapping manifest:
@@ -172,6 +170,8 @@ For researchers wishing to reproduce the downstream statistical modeling directl
 - `data/processed/zurich_track_b.csv`
 - `data/processed/va_long_beach_track_b.csv`
 - `data/processed/HARMONIZATION_MANIFEST.json`
+
+These are derived from the UCI files above (zero blood pressure recoded as missing, duplicates removed, outcome dichotomized, ten predictors retained) and carry the same attribution requirement.
 
 ---
 
@@ -267,7 +267,9 @@ If you use this codebase, methodology, or harmonized data specifications in your
 
 ## 11. License
 
-License information will be added before public release.
+**Data.** The UCI Heart Disease dataset is made available by the UCI Machine Learning Repository under the Creative Commons Attribution 4.0 International licence (CC BY 4.0, https://creativecommons.org/licenses/by/4.0/). The copies in `data/raw/` and the files derived from them in `data/processed/` are subject to that licence. Reuse requires attribution to Janosi, A., Steinbrunn, W., Pfisterer, M., & Detrano, R. (1989), *Heart Disease* [Dataset], UCI Machine Learning Repository, https://doi.org/10.24432/C52P4X, and an indication of any changes made (see `data/raw/README.md`).
+
+**Code and documentation.** A licence for the source code and documentation has not yet been chosen; it will be added by the author before public release.
 
 ---
 
