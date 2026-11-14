@@ -402,9 +402,33 @@ def generate_figure_3():
     prob_true_s, prob_pred_s = calibration_curve(stable_data["true_label"], stable_data["predicted_probability"], n_bins=5)
     prob_true_z, prob_pred_z = calibration_curve(shifted_data["true_label"], shifted_data["predicted_probability"], n_bins=5)
 
-    # Prevalence deltas calculated from actual data
-    s_prev_delta = abs(54.46 - 37.54)  # Cleveland (54.5%) -> Hungarian (37.5%) = 16.9%
-    z_prev_delta = abs(93.50 - 54.46)  # Zurich (93.5%) -> Cleveland (54.5%) = 39.0%
+    # Authoritative CAD prevalence calculated directly from processed cohorts:
+    # Cleveland: 139/303 = 45.87%, Hungarian: 106/293 = 36.18%, Zurich: 115/123 = 93.50%
+    processed_dir = os.path.join(ROOT_DIR, "data", "processed")
+    clev_path = os.path.join(processed_dir, "cleveland_track_b.csv")
+    hung_path = os.path.join(processed_dir, "hungarian_track_b.csv")
+    zuri_path = os.path.join(processed_dir, "zurich_track_b.csv")
+
+    if os.path.exists(clev_path) and os.path.exists(hung_path) and os.path.exists(zuri_path):
+        clev_prev = float(pd.read_csv(clev_path)["target"].mean() * 100.0)
+        hung_prev = float(pd.read_csv(hung_path)["target"].mean() * 100.0)
+        zuri_prev = float(pd.read_csv(zuri_path)["target"].mean() * 100.0)
+    else:
+        clev_prev = float(load_harmonized_cohort("cleveland", track="B10", data_dir=RAW_DATA_DIR, drop_duplicates=True)["target"].mean() * 100.0)
+        hung_prev = float(load_harmonized_cohort("hungarian", track="B10", data_dir=RAW_DATA_DIR, drop_duplicates=True)["target"].mean() * 100.0)
+        zuri_prev = float(load_harmonized_cohort("zurich", track="B10", data_dir=RAW_DATA_DIR, drop_duplicates=True)["target"].mean() * 100.0)
+
+    # Programmatic prevalence differences:
+    # Cleveland -> Hungarian: |45.87% - 36.18%| = 9.7%
+    # Zurich -> Cleveland: |93.50% - 45.87%| = 47.6%
+    s_prev_delta = abs(clev_prev - hung_prev)
+    z_prev_delta = abs(zuri_prev - clev_prev)
+
+    assert abs(clev_prev - 45.8746) < 0.01, f"Expected Cleveland CAD prevalence ~45.87%, got {clev_prev:.2f}%"
+    assert abs(hung_prev - 36.1775) < 0.01, f"Expected Hungarian CAD prevalence ~36.18%, got {hung_prev:.2f}%"
+    assert abs(zuri_prev - 93.4959) < 0.01, f"Expected Zurich CAD prevalence ~93.50%, got {zuri_prev:.2f}%"
+    assert abs(s_prev_delta - 9.697) < 0.05, f"Expected Cleveland->Hungarian delta ~9.7%, got {s_prev_delta:.1f}%"
+    assert abs(z_prev_delta - 47.621) < 0.05, f"Expected Zurich->Cleveland delta ~47.6%, got {z_prev_delta:.1f}%"
 
     ax1.plot([0, 1], [0, 1], "k--", lw=1.2, label="Perfect Calibration (Ideal)", alpha=0.7)
     ax1.plot(prob_pred_s, prob_true_s, "s-", color="#2ca02c", lw=2, markersize=7,
@@ -440,10 +464,14 @@ def generate_figure_3():
 
     png_path = os.path.join(OUT_DIR, "FIGURE_3_FINAL.png")
     pdf_path = os.path.join(OUT_DIR, "FIGURE_3_FINAL.pdf")
+    figures_png_path = os.path.join(ROOT_DIR, "figures", "03_calibration_dataset_shift.png")
+
     safe_savefig(plt, png_path, dpi=300)
     safe_savefig(plt, pdf_path)
+    if os.path.exists(os.path.dirname(figures_png_path)):
+        safe_savefig(plt, figures_png_path, dpi=300)
     plt.close()
-    print("[OK] Generated Figure 3: FIGURE_3_FINAL (PNG + PDF)")
+    print("[OK] Generated Figure 3: FIGURE_3_FINAL & 03_calibration_dataset_shift.png (PNG + PDF)")
 
 
 # ==============================================================================
