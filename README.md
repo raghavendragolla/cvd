@@ -1,8 +1,10 @@
 # Cross-Dataset Evaluation of Machine Learning Models for Heart Disease Prediction: Generalization, Calibration, and Explainability
 
-This repository contains the research code, experimental pipeline, configuration, and evaluation artifacts for the empirical study:
+This repository contains the research code, raw and harmonized datasets, experimental pipeline, configuration, and reproducibility artifacts for the empirical study:
 
 > **"Cross-Dataset Evaluation of Machine Learning Models for Heart Disease Prediction: Generalization, Calibration, and Explainability"**
+
+*(Note: This public repository hosts code, data, figures, and reproducibility materials; the manuscript document itself is managed separately.)*
 
 ---
 
@@ -61,7 +63,7 @@ To evaluate transportability without data leakage or reliance on center-specific
 The experimental architecture evaluates models across seven primary dimensions:
 
 1. **Internal Validation:** 5-fold stratified cross-validation evaluated separately within each of the 4 cohorts across 4 classifier architectures (Table I).
-2. **Cross-Dataset External Validation:** 24 directional transfer experiments evaluated across all 6 directed cohort pairs, with 1,000-iteration class-stratified bootstrap confidence intervals for discrimination metrics (Table II, Figure 2).
+2. **Cross-Dataset External Validation:** 24 directional transfer experiments evaluated across all 6 directed source-to-target cohort pairs (`Cleveland -> Hungarian`, `Cleveland -> Zurich`, `Cleveland -> VA Long Beach`, `Hungarian -> Cleveland`, `Zurich -> Cleveland`, and `VA Long Beach -> Cleveland`) × 4 classifiers, with 1,000-iteration class-stratified bootstrap confidence intervals for discrimination metrics (Table II, Figure 2).
 3. **Probability Calibration Analysis:** Brier score loss, Expected Calibration Error (ECE), calibration-in-the-large (intercept $\alpha$), and calibration slope ($\beta$) using logistic calibration before and after Platt scaling (Figure 3). External calibration intercept and slope 95% confidence intervals are evaluated using 1,000 ordinary (non-stratified) bootstrap resamples, with complete point estimates and intervals provided in `supplementary/` (Section IV-C).
 4. **Dataset & Covariate Shift:** Kolmogorov-Smirnov (KS) two-sample tests, Wasserstein distances, and Population Stability Index (PSI) per feature (Table IV, Figure 5).
 5. **SHAP Explanation Stability:** TreeExplainer and KernelExplainer attributions evaluated for Spearman rank correlation ($\rho$), Top-5 Jaccard overlap, and explanation variance displacement across transfer pairs (Figure 4).
@@ -153,7 +155,31 @@ Research_Project/
 
 ---
 
-## 7. Data Availability & Raw Datasets
+## 7. Publication Figures
+
+The `figures/` directory contains the six final camera-ready publication figures (`600 DPI` redesigned layouts for Figures 1, 3, 4, 5, and 6; `300 DPI` for Figure 2), generated from the verified experimental outputs in `results/` and `corrected_results/`:
+
+### Figure 1: Methodological Architecture & Experimental Protocol
+![Figure 1: Methodological Architecture](figures/01_methodological_architecture.png)
+
+### Figure 2: External Discrimination Performance (ROC-AUC Heatmap)
+![Figure 2: External Discrimination Performance](figures/02_external_validation_auc_heatmap.png)
+
+### Figure 3: Probability Calibration Degradation and Severe Drift Under Cross-Dataset Transport
+![Figure 3: Calibration Degradation and Cross-Dataset Drift](figures/03_calibration_dataset_shift.png)
+
+### Figure 4: Global Explanation Rank Stability (SHAP Spearman ρ Across 24 Directed Transfers)
+![Figure 4: Global Explanation Rank Stability](figures/04_shap_explanation_stability.png)
+
+### Figure 5: Standardized Covariate Shift vs. SHAP Rank Stability
+![Figure 5: Standardized Covariate Shift vs SHAP Rank Stability](figures/05_dataset_shift_vs_shap_stability.png)
+
+### Figure 6: Evaluability-Filtered Demographic Disparities and Missingness Sensitivity
+![Figure 6: Demographic Disparities and Missingness Sensitivity](figures/06_subgroup_or_missingness_robustness.png)
+
+---
+
+## 8. Data Availability & Raw Datasets
 
 The reported results in the manuscript were generated exclusively from the publicly available UCI Heart Disease datasets. The synthetic heart-dataset generator is retained only as an offline fallback and was not used in the reported experiments.
 
@@ -175,7 +201,13 @@ These are derived from the UCI files above (zero blood pressure recoded as missi
 
 ---
 
-## 8. Reproducibility Instructions
+## 9. Reproducibility Instructions
+
+### Software & Library Requirements
+Validated on **Python 3.10+** with the dependencies pinned in [`requirements.txt`](requirements.txt):
+- **Data & Numerics:** `pandas >= 2.0.0`, `numpy >= 1.24.0`, `scipy >= 1.10.0`, `pyyaml >= 6.0`, `joblib >= 1.3.0`
+- **Modeling & Explainability:** `scikit-learn >= 1.3.0`, `xgboost >= 2.0.0`, `shap >= 0.42.0`, `lime >= 0.2.0`
+- **Visualization:** `matplotlib >= 3.7.0`, `seaborn >= 0.12.0`, `plotly >= 5.15.0`
 
 ### Environment Setup
 Create a virtual environment (Python 3.10 or higher recommended) and install dependencies:
@@ -231,7 +263,7 @@ python scripts/validate_corrected_figures_final.py
 
 ---
 
-## 9. Automated Testing Suite
+## 10. Automated Testing Suite
 
 The repository includes automated unit and methodological assertion tests verifying data integrity, metric calculations, and reproducibility:
 
@@ -251,7 +283,7 @@ Test coverage encompasses:
 
 ---
 
-## 10. Citation
+## 11. Citation
 
 If you use this codebase, methodology, or harmonized data specifications in your research, please cite the manuscript:
 
@@ -265,7 +297,7 @@ If you use this codebase, methodology, or harmonized data specifications in your
 
 ---
 
-## 11. License
+## 12. License
 
 **Data.** The UCI Heart Disease dataset is made available by the UCI Machine Learning Repository under the Creative Commons Attribution 4.0 International licence (CC BY 4.0, https://creativecommons.org/licenses/by/4.0/). The copies in `data/raw/` and the files derived from them in `data/processed/` are subject to that licence. Reuse requires attribution to Janosi, A., Steinbrunn, W., Pfisterer, M., & Detrano, R. (1989), *Heart Disease* [Dataset], UCI Machine Learning Repository, https://doi.org/10.24432/C52P4X, and an indication of any changes made (see `data/raw/README.md`).
 
@@ -273,6 +305,6 @@ If you use this codebase, methodology, or harmonized data specifications in your
 
 ---
 
-## 12. Disclaimer
+## 13. Disclaimer
 
 This software, experimental pipeline, and documentation are provided strictly for academic and scientific research purposes. The models and outputs evaluated herein do not constitute a clinical diagnostic tool or medical device. Predictions should not be interpreted as medical advice or used to guide patient care.
